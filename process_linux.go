@@ -195,6 +195,10 @@ func (p *linuxProcess) WriteU8(addr uint64, v byte) error {
 	return p.writeBytes(addr, []byte{v})
 }
 
+func (p *linuxProcess) WriteCodeByte(addr uint64, v byte) error {
+	return p.writeBytes(addr, []byte{v})
+}
+
 func (p *linuxProcess) WriteFloat32(addr uint64, v float32) error {
 	data := binary.LittleEndian.AppendUint32(nil, math.Float32bits(v))
 	return p.writeBytes(addr, data)

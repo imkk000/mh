@@ -26,6 +26,7 @@ var (
 	procProcess32Next            = modKernel32.NewProc("Process32NextW")
 	procOpenProcess              = modKernel32.NewProc("OpenProcess")
 	procVirtualQueryEx           = modKernel32.NewProc("VirtualQueryEx")
+	procVirtualProtectEx         = modKernel32.NewProc("VirtualProtectEx")
 	procGetConsoleWindow         = modKernel32.NewProc("GetConsoleWindow")
 	procVirtualAllocEx           = modKernel32.NewProc("VirtualAllocEx")
 	procVirtualFreeEx            = modKernel32.NewProc("VirtualFreeEx")
@@ -115,6 +116,21 @@ func ReadProcessMemory(hProcess HANDLE, lpBaseAddress uint64, size uint) ([]byte
 		return data[:numBytesRead], fmt.Errorf("short read at %X: %d of %d bytes", lpBaseAddress, numBytesRead, size)
 	}
 	return data, nil
+}
+
+func VirtualProtectEx(hProcess HANDLE, addr uint64, size uintptr, newProtect uint32) (uint32, error) {
+	var old uint32
+	ret, _, err := procVirtualProtectEx.Call(
+		uintptr(hProcess),
+		uintptr(addr),
+		size,
+		uintptr(newProtect),
+		uintptr(unsafe.Pointer(&old)),
+	)
+	if ret == 0 {
+		return 0, err
+	}
+	return old, nil
 }
 
 func WriteProcessMemory(hProcess HANDLE, lpBaseAddress uint64, data []byte, size uint) error {

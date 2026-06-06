@@ -118,6 +118,16 @@ func (p *winProcess) WriteU8(addr uint64, v byte) error {
 	return WriteProcessMemory(p.handle, addr, []byte{v}, 1)
 }
 
+func (p *winProcess) WriteCodeByte(addr uint64, v byte) error {
+	old, err := VirtualProtectEx(p.handle, addr, 1, PAGE_EXECUTE_READWRITE)
+	if err != nil {
+		return fmt.Errorf("VirtualProtectEx rw: %w", err)
+	}
+	werr := WriteProcessMemory(p.handle, addr, []byte{v}, 1)
+	_, _ = VirtualProtectEx(p.handle, addr, 1, old)
+	return werr
+}
+
 func (p *winProcess) WriteFloat32(addr uint64, v float32) error {
 	data := binary.LittleEndian.AppendUint32(nil, math.Float32bits(v))
 	return WriteProcessMemory(p.handle, addr, data, 4)

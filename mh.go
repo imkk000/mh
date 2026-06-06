@@ -15,6 +15,7 @@ type Process interface {
 	ReadOffsets(base uint64, offsets ...uint64) uint64
 
 	WriteU8(addr uint64, v byte) error
+	WriteCodeByte(addr uint64, v byte) error
 	WriteFloat32(addr uint64, v float32) error
 
 	ReadableRegions() ([]Region, error)
